@@ -5,54 +5,516 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>AI Commit Tracker</title>
     <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+
         * { margin: 0; padding: 0; box-sizing: border-box; }
-        body {
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-            background: #0d1117;
-            color: #c9d1d9;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            min-height: 100vh;
+
+        :root {
+            --bg: #050810;
+            --surface: #0d1117;
+            --surface2: #161b22;
+            --border: #21262d;
+            --accent: #7c3aed;
+            --accent2: #2563eb;
+            --cyan: #06b6d4;
+            --green: #10b981;
+            --text: #e6edf3;
+            --muted: #6e7681;
         }
-        .container {
-            text-align: center;
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Animated background grid */
+        .bg-grid {
+            position: fixed;
+            inset: 0;
+            background-image:
+                linear-gradient(rgba(124, 58, 237, 0.04) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(124, 58, 237, 0.04) 1px, transparent 1px);
+            background-size: 40px 40px;
+            z-index: 0;
+        }
+
+        /* Glowing orbs */
+        .orb {
+            position: fixed;
+            border-radius: 50%;
+            filter: blur(80px);
+            opacity: 0.15;
+            z-index: 0;
+            animation: float 8s ease-in-out infinite;
+        }
+        .orb-1 { width: 400px; height: 400px; background: var(--accent); top: -100px; left: -100px; }
+        .orb-2 { width: 300px; height: 300px; background: var(--accent2); bottom: -50px; right: -50px; animation-delay: -4s; }
+        .orb-3 { width: 200px; height: 200px; background: var(--cyan); top: 50%; left: 50%; animation-delay: -2s; }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px) scale(1); }
+            50% { transform: translateY(-30px) scale(1.05); }
+        }
+
+        /* Main layout */
+        .wrapper {
+            position: relative;
+            z-index: 1;
+            max-width: 1100px;
+            margin: 0 auto;
             padding: 2rem;
         }
+
+        /* Nav */
+        nav {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 1rem 0 3rem;
+        }
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-weight: 600;
+            font-size: 1.1rem;
+        }
+        .logo-icon {
+            width: 32px; height: 32px;
+            background: linear-gradient(135deg, var(--accent), var(--accent2));
+            border-radius: 8px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1rem;
+        }
+        .nav-links { display: flex; gap: 1.5rem; }
+        .nav-links a {
+            color: var(--muted);
+            text-decoration: none;
+            font-size: 0.9rem;
+            transition: color 0.2s;
+        }
+        .nav-links a:hover { color: var(--text); }
+
+        /* Hero */
+        .hero {
+            text-align: center;
+            padding: 3rem 0 4rem;
+        }
+        .pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            background: rgba(124, 58, 237, 0.1);
+            border: 1px solid rgba(124, 58, 237, 0.3);
+            border-radius: 100px;
+            padding: 0.35rem 1rem;
+            font-size: 0.8rem;
+            color: #a78bfa;
+            margin-bottom: 1.5rem;
+        }
+        .pill-dot {
+            width: 6px; height: 6px;
+            background: #a78bfa;
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.3; }
+        }
+
         h1 {
-            font-size: 2.5rem;
-            color: #58a6ff;
+            font-size: clamp(2.2rem, 5vw, 3.8rem);
+            font-weight: 700;
+            line-height: 1.15;
+            margin-bottom: 1.2rem;
+            letter-spacing: -0.02em;
+        }
+        .gradient-text {
+            background: linear-gradient(135deg, #a78bfa, #60a5fa, #34d399);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .hero p {
+            color: var(--muted);
+            font-size: 1.1rem;
+            max-width: 520px;
+            margin: 0 auto 2.5rem;
+            line-height: 1.7;
+        }
+        .cta-group {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, var(--accent), var(--accent2));
+            color: white;
+            border: none;
+            padding: 0.75rem 1.8rem;
+            border-radius: 8px;
+            font-size: 0.95rem;
+            font-weight: 500;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            transition: opacity 0.2s, transform 0.2s;
+        }
+        .btn-primary:hover { opacity: 0.9; transform: translateY(-1px); }
+        .btn-secondary {
+            background: transparent;
+            color: var(--text);
+            border: 1px solid var(--border);
+            padding: 0.75rem 1.8rem;
+            border-radius: 8px;
+            font-size: 0.95rem;
+            font-weight: 500;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            transition: border-color 0.2s, transform 0.2s;
+        }
+        .btn-secondary:hover { border-color: var(--muted); transform: translateY(-1px); }
+
+        /* Terminal card */
+        .terminal {
+            background: var(--surface2);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1.2rem 1.5rem;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.82rem;
+            text-align: left;
+            max-width: 600px;
+            margin: 3rem auto 0;
+        }
+        .terminal-bar {
+            display: flex;
+            gap: 0.4rem;
             margin-bottom: 1rem;
         }
-        p {
-            font-size: 1.1rem;
-            color: #8b949e;
-            margin-bottom: 2rem;
-        }
-        .badge {
+        .dot { width: 10px; height: 10px; border-radius: 50%; }
+        .dot-r { background: #ff5f57; }
+        .dot-y { background: #febc2e; }
+        .dot-g { background: #28c840; }
+        .term-line { margin-bottom: 0.3rem; line-height: 1.6; }
+        .term-prompt { color: var(--green); }
+        .term-cmd { color: var(--text); }
+        .term-output { color: var(--muted); }
+        .term-highlight { color: var(--cyan); }
+        .term-cursor {
             display: inline-block;
-            background: #21262d;
-            border: 1px solid #30363d;
-            border-radius: 6px;
-            padding: 0.4rem 1rem;
-            font-size: 0.9rem;
-            color: #3fb950;
+            width: 8px; height: 14px;
+            background: var(--accent);
+            vertical-align: middle;
+            animation: blink 1s step-end infinite;
         }
-        a {
-            color: #58a6ff;
-            text-decoration: none;
+        @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
+
+        /* Stats */
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1rem;
+            margin: 4rem 0;
         }
-        a:hover { text-decoration: underline; }
+        .stat-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1.5rem;
+            text-align: center;
+            transition: border-color 0.2s;
+        }
+        .stat-card:hover { border-color: rgba(124, 58, 237, 0.4); }
+        .stat-num {
+            font-size: 2rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #a78bfa, #60a5fa);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .stat-label { color: var(--muted); font-size: 0.85rem; margin-top: 0.3rem; }
+
+        /* Feature grid */
+        .section-title {
+            text-align: center;
+            font-size: 1.8rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+        .section-sub {
+            text-align: center;
+            color: var(--muted);
+            margin-bottom: 2.5rem;
+            font-size: 0.95rem;
+        }
+        .features {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1rem;
+            margin-bottom: 4rem;
+        }
+        .feature-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1.5rem;
+            transition: border-color 0.2s, transform 0.2s;
+        }
+        .feature-card:hover {
+            border-color: rgba(124, 58, 237, 0.3);
+            transform: translateY(-2px);
+        }
+        .feature-icon {
+            width: 44px; height: 44px;
+            border-radius: 10px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.3rem;
+            margin-bottom: 1rem;
+        }
+        .icon-purple { background: rgba(124, 58, 237, 0.15); }
+        .icon-blue   { background: rgba(37, 99, 235, 0.15); }
+        .icon-cyan   { background: rgba(6, 182, 212, 0.15); }
+        .icon-green  { background: rgba(16, 185, 129, 0.15); }
+        .icon-pink   { background: rgba(236, 72, 153, 0.15); }
+        .icon-orange { background: rgba(249, 115, 22, 0.15); }
+        .feature-card h3 { font-size: 1rem; font-weight: 600; margin-bottom: 0.4rem; }
+        .feature-card p { color: var(--muted); font-size: 0.88rem; line-height: 1.6; }
+
+        /* Activity feed */
+        .activity {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 4rem;
+        }
+        .activity h3 { font-size: 1rem; font-weight: 600; margin-bottom: 1.2rem; display: flex; align-items: center; gap: 0.5rem; }
+        .activity-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 1rem;
+            padding: 0.8rem 0;
+            border-bottom: 1px solid var(--border);
+        }
+        .activity-item:last-child { border-bottom: none; }
+        .activity-avatar {
+            width: 32px; height: 32px;
+            border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 0.85rem;
+            font-weight: 600;
+            flex-shrink: 0;
+        }
+        .av-1 { background: rgba(124, 58, 237, 0.2); color: #a78bfa; }
+        .av-2 { background: rgba(37, 99, 235, 0.2); color: #60a5fa; }
+        .av-3 { background: rgba(16, 185, 129, 0.2); color: #34d399; }
+        .activity-text { flex: 1; }
+        .activity-text .msg { font-size: 0.88rem; line-height: 1.5; }
+        .activity-text .msg span { color: #a78bfa; font-weight: 500; }
+        .activity-text .time { color: var(--muted); font-size: 0.78rem; margin-top: 0.15rem; }
+        .activity-badge {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.72rem;
+            background: rgba(16, 185, 129, 0.1);
+            color: var(--green);
+            border: 1px solid rgba(16, 185, 129, 0.2);
+            border-radius: 4px;
+            padding: 0.1rem 0.4rem;
+        }
+
+        /* Footer */
+        footer {
+            border-top: 1px solid var(--border);
+            padding: 2rem 0;
+            text-align: center;
+            color: var(--muted);
+            font-size: 0.85rem;
+        }
+        footer a { color: var(--muted); text-decoration: none; }
+        footer a:hover { color: var(--text); }
+
+        @media (max-width: 600px) {
+            .stats { grid-template-columns: 1fr; }
+            .nav-links { display: none; }
+        }
     </style>
 </head>
 <body>
-    <div class="container">
-        <h1>AI Commit Tracker</h1>
-        <p>Track and analyze your Git commits with AI-powered insights.</p>
-        <span class="badge">Server running</span>
-        <p style="margin-top: 2rem;">
-            <a href="/admin/">Admin Panel</a>
-        </p>
+    <div class="bg-grid"></div>
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+
+    <div class="wrapper">
+        <!-- Nav -->
+        <nav>
+            <div class="logo">
+                <div class="logo-icon">⚡</div>
+                AI Commit Tracker
+            </div>
+            <div class="nav-links">
+                <a href="#">Dashboard</a>
+                <a href="#">Analytics</a>
+                <a href="#">Reports</a>
+                <a href="/admin/">Admin</a>
+            </div>
+        </nav>
+
+        <!-- Hero -->
+        <div class="hero">
+            <div class="pill">
+                <div class="pill-dot"></div>
+                Powered by AI · Now Live
+            </div>
+            <h1>
+                Track Commits with<br>
+                <span class="gradient-text">AI Intelligence</span>
+            </h1>
+            <p>
+                Analyze your Git history, auto-generate commit summaries,
+                and gain deep insights into your team's development patterns.
+            </p>
+            <div class="cta-group">
+                <a href="/admin/" class="btn-primary">
+                    ⚡ Get Started
+                </a>
+                <a href="#" class="btn-secondary">
+                    ⌥ View Docs
+                </a>
+            </div>
+
+            <!-- Terminal -->
+            <div class="terminal">
+                <div class="terminal-bar">
+                    <div class="dot dot-r"></div>
+                    <div class="dot dot-y"></div>
+                    <div class="dot dot-g"></div>
+                </div>
+                <div class="term-line">
+                    <span class="term-prompt">$ </span>
+                    <span class="term-cmd">ai-commit analyze --repo .</span>
+                </div>
+                <div class="term-line term-output">🔍 Scanning 1,284 commits...</div>
+                <div class="term-line term-output">🤖 Running AI analysis...</div>
+                <div class="term-line">
+                    <span class="term-highlight">✓ </span>
+                    <span class="term-output">Found </span>
+                    <span class="term-highlight">47 patterns</span>
+                    <span class="term-output"> across 12 contributors</span>
+                </div>
+                <div class="term-line">
+                    <span class="term-highlight">✓ </span>
+                    <span class="term-output">Generated </span>
+                    <span class="term-highlight">3 AI summaries</span>
+                    <span class="term-output"> ready for review</span>
+                </div>
+                <div class="term-line">
+                    <span class="term-prompt">$ </span>
+                    <span class="term-cursor"></span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Stats -->
+        <div class="stats">
+            <div class="stat-card">
+                <div class="stat-num">12.4k</div>
+                <div class="stat-label">Commits Analyzed</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-num">98.2%</div>
+                <div class="stat-label">AI Accuracy</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-num">340ms</div>
+                <div class="stat-label">Avg. Analysis Time</div>
+            </div>
+        </div>
+
+        <!-- Features -->
+        <h2 class="section-title">Everything you need</h2>
+        <p class="section-sub">Built for developers who care about quality and velocity.</p>
+
+        <div class="features">
+            <div class="feature-card">
+                <div class="feature-icon icon-purple">🧠</div>
+                <h3>AI Commit Summaries</h3>
+                <p>Automatically generate clear, concise summaries for any commit using large language models.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon icon-blue">📊</div>
+                <h3>Pattern Analytics</h3>
+                <p>Detect development patterns, hot spots, and recurring issues across your entire history.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon icon-cyan">⚡</div>
+                <h3>Real-time Tracking</h3>
+                <p>Stream new commits as they arrive and get instant AI-powered analysis in milliseconds.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon icon-green">🔍</div>
+                <h3>Semantic Search</h3>
+                <p>Search across commits by meaning, not just keywords. Find what you need instantly.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon icon-pink">👥</div>
+                <h3>Team Insights</h3>
+                <p>Understand contribution patterns, collaboration flows, and team health over time.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon icon-orange">🔗</div>
+                <h3>GitHub Integration</h3>
+                <p>Connect your repos instantly via OAuth. Works with GitHub, GitLab, and Bitbucket.</p>
+            </div>
+        </div>
+
+        <!-- Activity Feed -->
+        <div class="activity">
+            <h3>
+                <span style="color: var(--green);">●</span>
+                Live Activity Feed
+            </h3>
+            <div class="activity-item">
+                <div class="activity-avatar av-1">DK</div>
+                <div class="activity-text">
+                    <div class="msg"><span>@dkkundu</span> pushed 3 commits · AI summary: <em>"Refactored auth middleware and improved token validation"</em></div>
+                    <div class="time">2 minutes ago · main branch</div>
+                </div>
+                <div class="activity-badge">+127 −43</div>
+            </div>
+            <div class="activity-item">
+                <div class="activity-avatar av-2">AI</div>
+                <div class="activity-text">
+                    <div class="msg"><span>AI Engine</span> detected a hotspot in <em>api/views.py</em> — 12 changes in 7 days</div>
+                    <div class="time">15 minutes ago</div>
+                </div>
+                <div class="activity-badge">⚠ hotspot</div>
+            </div>
+            <div class="activity-item">
+                <div class="activity-avatar av-3">CI</div>
+                <div class="activity-text">
+                    <div class="msg"><span>Pipeline</span> passed · AI review: <em>"No breaking changes detected. Safe to deploy."</em></div>
+                    <div class="time">1 hour ago · v1.2.4</div>
+                </div>
+                <div class="activity-badge">✓ passed</div>
+            </div>
+        </div>
+
+        <footer>
+            <p>AI Commit Tracker · Built with Django &amp; ❤️ &nbsp;·&nbsp; <a href="/admin/">Admin</a></p>
+        </footer>
     </div>
 </body>
 </html>

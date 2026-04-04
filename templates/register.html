@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register · AI Commit Tracker</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root {
+            --bg: #050810; --surface: #0d1117; --surface2: #161b22;
+            --border: #21262d; --accent: #7c3aed; --accent2: #2563eb;
+            --cyan: #06b6d4; --green: #10b981; --text: #e6edf3; --muted: #6e7681;
+            --error: #ef4444;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Animated bg */
+        .bg-grid {
+            position: fixed; inset: 0;
+            background-image:
+                linear-gradient(rgba(124,58,237,.04) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(124,58,237,.04) 1px, transparent 1px);
+            background-size: 40px 40px; z-index: 0;
+        }
+        .orb {
+            position: fixed; border-radius: 50%; filter: blur(80px);
+            opacity: 0.12; z-index: 0; animation: float 8s ease-in-out infinite;
+        }
+        .orb-1 { width: 350px; height: 350px; background: #7c3aed; top: -80px; left: -80px; }
+        .orb-2 { width: 250px; height: 250px; background: #2563eb; bottom: -60px; right: -60px; animation-delay: -4s; }
+        @keyframes float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-20px)} }
+
+        /* Layout */
+        .page {
+            position: relative; z-index: 1;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            min-height: 100vh;
+            width: 100%;
+        }
+
+        /* Left panel */
+        .left-panel {
+            display: flex; flex-direction: column;
+            justify-content: center; align-items: flex-start;
+            padding: 4rem;
+            background: linear-gradient(135deg, rgba(124,58,237,.08), rgba(37,99,235,.05));
+            border-right: 1px solid var(--border);
+        }
+        .brand { display: flex; align-items: center; gap: .6rem; margin-bottom: 3rem; }
+        .brand-icon {
+            width: 40px; height: 40px;
+            background: linear-gradient(135deg, var(--accent), var(--accent2));
+            border-radius: 10px; display: flex; align-items: center; justify-content: center;
+            font-size: 1.2rem;
+        }
+        .brand-name { font-weight: 700; font-size: 1.1rem; }
+        .left-panel h2 {
+            font-size: 2rem; font-weight: 700; line-height: 1.3;
+            margin-bottom: 1rem;
+        }
+        .gradient-text {
+            background: linear-gradient(135deg, #a78bfa, #60a5fa, #34d399);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+        }
+        .left-panel p { color: var(--muted); font-size: .95rem; line-height: 1.7; margin-bottom: 2.5rem; max-width: 380px; }
+
+        .feature-list { display: flex; flex-direction: column; gap: .85rem; }
+        .feature-item { display: flex; align-items: center; gap: .75rem; }
+        .feature-icon {
+            width: 32px; height: 32px; border-radius: 8px;
+            display: flex; align-items: center; justify-content: center; font-size: .9rem; flex-shrink: 0;
+        }
+        .fi-purple { background: rgba(124,58,237,.15); }
+        .fi-blue   { background: rgba(37,99,235,.15); }
+        .fi-green  { background: rgba(16,185,129,.15); }
+        .fi-cyan   { background: rgba(6,182,212,.15); }
+        .feature-item span { font-size: .88rem; color: var(--muted); }
+        .feature-item span strong { color: var(--text); font-weight: 500; }
+
+        /* Right panel — form */
+        .right-panel {
+            display: flex; flex-direction: column;
+            justify-content: center; align-items: center;
+            padding: 4rem 3rem;
+        }
+        .form-box { width: 100%; max-width: 400px; }
+        .form-header { margin-bottom: 2rem; }
+        .form-header h1 { font-size: 1.6rem; font-weight: 700; margin-bottom: .3rem; }
+        .form-header p { color: var(--muted); font-size: .88rem; }
+        .form-header p a { color: #a78bfa; text-decoration: none; }
+        .form-header p a:hover { text-decoration: underline; }
+
+        /* Form fields */
+        .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: .75rem; }
+        .field { margin-bottom: 1.1rem; }
+        .field label {
+            display: block; font-size: .8rem; font-weight: 500;
+            color: var(--muted); margin-bottom: .4rem; letter-spacing: .02em;
+        }
+        .field label span { color: var(--error); margin-left: .1rem; }
+        .input-wrap { position: relative; }
+        .input-icon {
+            position: absolute; left: .9rem; top: 50%; transform: translateY(-50%);
+            font-size: .9rem; pointer-events: none;
+        }
+        input[type="text"], input[type="email"], input[type="password"] {
+            width: 100%;
+            background: var(--surface2);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: .7rem .9rem .7rem 2.5rem;
+            color: var(--text);
+            font-family: 'Inter', sans-serif;
+            font-size: .9rem;
+            transition: border-color .2s, box-shadow .2s;
+            outline: none;
+        }
+        input[type="text"]:focus, input[type="email"]:focus, input[type="password"]:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(124,58,237,.15);
+        }
+        input::placeholder { color: var(--muted); }
+
+        /* Password strength */
+        .strength-bar { display: flex; gap: .25rem; margin-top: .5rem; }
+        .strength-seg {
+            flex: 1; height: 3px; border-radius: 100px;
+            background: var(--border); transition: background .3s;
+        }
+        .strength-label { font-size: .72rem; color: var(--muted); margin-top: .3rem; }
+
+        /* Role selector */
+        .role-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: .5rem; }
+        .role-option { display: none; }
+        .role-label {
+            display: flex; flex-direction: column; align-items: center; gap: .3rem;
+            background: var(--surface2); border: 1px solid var(--border);
+            border-radius: 8px; padding: .7rem .5rem; cursor: pointer;
+            font-size: .75rem; color: var(--muted); text-align: center;
+            transition: border-color .2s, color .2s;
+        }
+        .role-label .role-icon { font-size: 1.2rem; }
+        .role-option:checked + .role-label {
+            border-color: var(--accent); color: #a78bfa;
+            background: rgba(124,58,237,.08);
+        }
+
+        /* Divider */
+        .divider { display: flex; align-items: center; gap: .75rem; margin: 1.2rem 0; }
+        .divider-line { flex: 1; height: 1px; background: var(--border); }
+        .divider span { font-size: .75rem; color: var(--muted); }
+
+        /* OAuth buttons */
+        .oauth-row { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; margin-bottom: 1.2rem; }
+        .btn-oauth {
+            display: flex; align-items: center; justify-content: center; gap: .5rem;
+            background: var(--surface2); border: 1px solid var(--border);
+            border-radius: 8px; padding: .65rem; font-size: .85rem;
+            color: var(--text); cursor: pointer; text-decoration: none;
+            transition: border-color .2s;
+        }
+        .btn-oauth:hover { border-color: var(--muted); }
+
+        /* Terms */
+        .terms {
+            display: flex; align-items: flex-start; gap: .6rem;
+            margin-bottom: 1.2rem; font-size: .8rem; color: var(--muted);
+        }
+        .terms input[type="checkbox"] { margin-top: .15rem; accent-color: var(--accent); flex-shrink: 0; }
+        .terms a { color: #a78bfa; text-decoration: none; }
+        .terms a:hover { text-decoration: underline; }
+
+        /* Submit */
+        .btn-submit {
+            width: 100%; background: linear-gradient(135deg, var(--accent), var(--accent2));
+            color: white; border: none; border-radius: 8px;
+            padding: .8rem; font-size: .95rem; font-weight: 600;
+            cursor: pointer; font-family: 'Inter', sans-serif;
+            transition: opacity .2s, transform .2s;
+            display: flex; align-items: center; justify-content: center; gap: .5rem;
+        }
+        .btn-submit:hover { opacity: .9; transform: translateY(-1px); }
+
+        /* Login link */
+        .login-link { text-align: center; margin-top: 1.2rem; font-size: .85rem; color: var(--muted); }
+        .login-link a { color: #a78bfa; text-decoration: none; }
+        .login-link a:hover { text-decoration: underline; }
+
+        @media (max-width: 768px) {
+            .page { grid-template-columns: 1fr; }
+            .left-panel { display: none; }
+            .right-panel { padding: 2rem 1.5rem; }
+        }
+    </style>
+</head>
+<body>
+<div class="bg-grid"></div>
+<div class="orb orb-1"></div>
+<div class="orb orb-2"></div>
+
+<div class="page">
+
+    <!-- Left panel -->
+    <div class="left-panel">
+        <div class="brand">
+            <div class="brand-icon">⚡</div>
+            <div class="brand-name">AI Commit Tracker</div>
+        </div>
+
+        <h2>Start tracking smarter<br><span class="gradient-text">with AI insights</span></h2>
+        <p>Join thousands of developers who use AI Commit Tracker to understand their codebase, automate summaries, and ship with confidence.</p>
+
+        <div class="feature-list">
+            <div class="feature-item">
+                <div class="feature-icon fi-purple">🧠</div>
+                <span><strong>AI-generated commit summaries</strong> — no more guessing what changed</span>
+            </div>
+            <div class="feature-item">
+                <div class="feature-icon fi-blue">📊</div>
+                <span><strong>Real-time analytics</strong> — additions, deletions, hotspots</span>
+            </div>
+            <div class="feature-item">
+                <div class="feature-icon fi-green">🔍</div>
+                <span><strong>Semantic search</strong> — find any commit by meaning</span>
+            </div>
+            <div class="feature-item">
+                <div class="feature-icon fi-cyan">🔗</div>
+                <span><strong>GitHub integration</strong> — connect in one click</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Right panel -->
+    <div class="right-panel">
+        <div class="form-box">
+
+            <div class="form-header">
+                <h1>Create your account</h1>
+                <p>Already have one? <a href="#">Sign in instead</a></p>
+            </div>
+
+            <!-- OAuth -->
+            <div class="oauth-row">
+                <a href="#" class="btn-oauth">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 .3a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2c-3.3.7-4-1.6-4-1.6-.6-1.4-1.4-1.8-1.4-1.8-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.7-1.6-2.7-.3-5.5-1.3-5.5-5.9 0-1.3.5-2.4 1.2-3.2-.1-.3-.5-1.5.1-3.2 0 0 1-.3 3.3 1.2a11.5 11.5 0 0 1 6 0C17 6.1 18 6.4 18 6.4c.6 1.7.2 2.9.1 3.2.8.8 1.2 1.9 1.2 3.2 0 4.6-2.8 5.6-5.5 5.9.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A12 12 0 0 0 12 .3"/></svg>
+                    GitHub
+                </a>
+                <a href="#" class="btn-oauth">
+                    <svg width="16" height="16" viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>
+                    Google
+                </a>
+            </div>
+
+            <div class="divider">
+                <div class="divider-line"></div>
+                <span>or register with email</span>
+                <div class="divider-line"></div>
+            </div>
+
+            <form action="#" method="post">
+
+                <!-- Name row -->
+                <div class="form-row">
+                    <div class="field">
+                        <label>First Name <span>*</span></label>
+                        <div class="input-wrap">
+                            <span class="input-icon">👤</span>
+                            <input type="text" placeholder="John" required>
+                        </div>
+                    </div>
+                    <div class="field">
+                        <label>Last Name <span>*</span></label>
+                        <div class="input-wrap">
+                            <span class="input-icon">👤</span>
+                            <input type="text" placeholder="Doe" required>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Username -->
+                <div class="field">
+                    <label>Username <span>*</span></label>
+                    <div class="input-wrap">
+                        <span class="input-icon">@</span>
+                        <input type="text" placeholder="johndoe" required>
+                    </div>
+                </div>
+
+                <!-- Email -->
+                <div class="field">
+                    <label>Email Address <span>*</span></label>
+                    <div class="input-wrap">
+                        <span class="input-icon">✉️</span>
+                        <input type="email" placeholder="john@example.com" required>
+                    </div>
+                </div>
+
+                <!-- Password -->
+                <div class="field">
+                    <label>Password <span>*</span></label>
+                    <div class="input-wrap">
+                        <span class="input-icon">🔒</span>
+                        <input type="password" id="password" placeholder="Min. 8 characters" required
+                            oninput="updateStrength(this.value)">
+                    </div>
+                    <div class="strength-bar">
+                        <div class="strength-seg" id="s1"></div>
+                        <div class="strength-seg" id="s2"></div>
+                        <div class="strength-seg" id="s3"></div>
+                        <div class="strength-seg" id="s4"></div>
+                    </div>
+                    <div class="strength-label" id="strength-label">Enter a password</div>
+                </div>
+
+                <!-- Confirm password -->
+                <div class="field">
+                    <label>Confirm Password <span>*</span></label>
+                    <div class="input-wrap">
+                        <span class="input-icon">🔒</span>
+                        <input type="password" placeholder="Repeat password" required>
+                    </div>
+                </div>
+
+                <!-- Role -->
+                <div class="field">
+                    <label>I am a</label>
+                    <div class="role-grid">
+                        <div>
+                            <input type="radio" name="role" id="role-dev" class="role-option" value="developer" checked>
+                            <label for="role-dev" class="role-label">
+                                <span class="role-icon">💻</span>Developer
+                            </label>
+                        </div>
+                        <div>
+                            <input type="radio" name="role" id="role-lead" class="role-option" value="lead">
+                            <label for="role-lead" class="role-label">
+                                <span class="role-icon">🧑‍💼</span>Tech Lead
+                            </label>
+                        </div>
+                        <div>
+                            <input type="radio" name="role" id="role-pm" class="role-option" value="pm">
+                            <label for="role-pm" class="role-label">
+                                <span class="role-icon">📋</span>Manager
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Terms -->
+                <div class="terms">
+                    <input type="checkbox" id="terms" required>
+                    <label for="terms">
+                        I agree to the <a href="#">Terms of Service</a> and <a href="#">Privacy Policy</a>. I understand my data will be used to power AI commit analysis.
+                    </label>
+                </div>
+
+                <button type="submit" class="btn-submit">
+                    ⚡ Create Account
+                </button>
+            </form>
+
+            <div class="login-link">
+                Already have an account? <a href="#">Sign in →</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function updateStrength(val) {
+        const segs   = [s1, s2, s3, s4];
+        const label  = document.getElementById('strength-label');
+        const colors = ['#ef4444','#f97316','#eab308','#10b981'];
+        const labels = ['Weak','Fair','Good','Strong'];
+
+        let score = 0;
+        if (val.length >= 8)               score++;
+        if (/[A-Z]/.test(val))             score++;
+        if (/[0-9]/.test(val))             score++;
+        if (/[^A-Za-z0-9]/.test(val))      score++;
+
+        segs.forEach((s, i) => {
+            s.style.background = i < score ? colors[score - 1] : 'var(--border)';
+        });
+        label.textContent  = val.length === 0 ? 'Enter a password' : labels[score - 1] || 'Weak';
+        label.style.color  = val.length === 0 ? 'var(--muted)' : colors[score - 1];
+    }
+</script>
+</body>
+</html>

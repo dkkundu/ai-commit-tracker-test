@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Git Instructions · AI Commit Tracker</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root {
+            --bg: #050810; --surface: #0d1117; --surface2: #161b22;
+            --border: #21262d; --accent: #7c3aed; --accent2: #2563eb;
+            --cyan: #06b6d4; --green: #10b981; --text: #e6edf3; --muted: #6e7681;
+            --yellow: #eab308; --red: #ef4444; --orange: #f97316;
+        }
+        body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+
+        .bg-grid {
+            position: fixed; inset: 0;
+            background-image: linear-gradient(rgba(124,58,237,.04) 1px,transparent 1px),
+                              linear-gradient(90deg,rgba(124,58,237,.04) 1px,transparent 1px);
+            background-size: 40px 40px; z-index: 0;
+        }
+        .orb { position: fixed; border-radius: 50%; filter: blur(90px); opacity: .1; z-index: 0; animation: float 9s ease-in-out infinite; }
+        .orb-1 { width: 320px; height: 320px; background: var(--accent); top: -60px; right: 10%; }
+        .orb-2 { width: 240px; height: 240px; background: var(--cyan); bottom: 5%; left: 5%; animation-delay: -5s; }
+        @keyframes float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-25px)} }
+
+        .wrapper { position: relative; z-index: 1; max-width: 1000px; margin: 0 auto; padding: 2rem; }
+
+        /* Nav */
+        nav { display: flex; align-items: center; justify-content: space-between; padding: 1rem 0 2.5rem; }
+        .logo { display: flex; align-items: center; gap: .5rem; font-weight: 600; font-size: 1.1rem; text-decoration: none; color: var(--text); }
+        .logo-icon { width: 32px; height: 32px; background: linear-gradient(135deg,var(--accent),var(--accent2)); border-radius: 8px; display: flex; align-items: center; justify-content: center; }
+        .nav-links { display: flex; gap: 1.5rem; }
+        .nav-links a { color: var(--muted); text-decoration: none; font-size: .9rem; transition: color .2s; }
+        .nav-links a:hover, .nav-links a.active { color: var(--text); }
+
+        /* Header */
+        .page-header { margin-bottom: 2.5rem; }
+        .page-header h1 { font-size: 1.9rem; font-weight: 700; margin-bottom: .4rem; display: flex; align-items: center; gap: .6rem; }
+        .page-header p { color: var(--muted); font-size: .92rem; max-width: 580px; line-height: 1.6; }
+
+        /* Search bar */
+        .search-wrap { position: relative; margin-bottom: 2rem; }
+        .search-wrap input {
+            width: 100%; background: var(--surface2); border: 1px solid var(--border);
+            border-radius: 10px; padding: .75rem 1rem .75rem 2.8rem;
+            color: var(--text); font-family: 'Inter', sans-serif; font-size: .9rem;
+            outline: none; transition: border-color .2s, box-shadow .2s;
+        }
+        .search-wrap input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(124,58,237,.15); }
+        .search-icon { position: absolute; left: .9rem; top: 50%; transform: translateY(-50%); color: var(--muted); font-size: .95rem; }
+
+        /* Section */
+        .section { margin-bottom: 2.5rem; }
+        .section-header {
+            display: flex; align-items: center; gap: .6rem;
+            margin-bottom: 1rem; padding-bottom: .6rem;
+            border-bottom: 1px solid var(--border);
+        }
+        .section-header h2 { font-size: 1rem; font-weight: 600; }
+        .section-icon {
+            width: 28px; height: 28px; border-radius: 7px;
+            display: flex; align-items: center; justify-content: center; font-size: .85rem;
+        }
+        .si-green  { background: rgba(16,185,129,.15); }
+        .si-blue   { background: rgba(37,99,235,.15); }
+        .si-purple { background: rgba(124,58,237,.15); }
+        .si-yellow { background: rgba(234,179,8,.15); }
+        .si-cyan   { background: rgba(6,182,212,.15); }
+        .si-orange { background: rgba(249,115,22,.15); }
+        .si-red    { background: rgba(239,68,68,.15); }
+        .section-badge { margin-left: auto; font-size: .72rem; color: var(--muted); background: var(--surface2); border: 1px solid var(--border); border-radius: 100px; padding: .15rem .6rem; }
+
+        /* Command cards */
+        .cmd-list { display: flex; flex-direction: column; gap: .5rem; }
+        .cmd-card {
+            background: var(--surface); border: 1px solid var(--border);
+            border-radius: 10px; padding: 1rem 1.2rem;
+            display: flex; align-items: flex-start; gap: 1rem;
+            transition: border-color .2s, transform .15s;
+            cursor: default;
+        }
+        .cmd-card:hover { border-color: rgba(124,58,237,.3); transform: translateX(3px); }
+        .cmd-body { flex: 1; min-width: 0; }
+        .cmd-code {
+            font-family: 'JetBrains Mono', monospace; font-size: .82rem;
+            color: #a78bfa; background: rgba(124,58,237,.08);
+            border: 1px solid rgba(124,58,237,.15); border-radius: 6px;
+            padding: .3rem .7rem; display: inline-block; margin-bottom: .4rem;
+            word-break: break-all;
+        }
+        .cmd-desc { font-size: .84rem; color: var(--muted); line-height: 1.5; }
+        .cmd-desc strong { color: var(--text); font-weight: 500; }
+        .copy-btn {
+            background: transparent; border: 1px solid var(--border); border-radius: 6px;
+            color: var(--muted); padding: .3rem .55rem; font-size: .75rem; cursor: pointer;
+            transition: border-color .2s, color .2s; flex-shrink: 0; font-family: 'Inter', sans-serif;
+        }
+        .copy-btn:hover { border-color: var(--accent); color: #a78bfa; }
+        .copy-btn.copied { border-color: var(--green); color: var(--green); }
+
+        /* Tag chips */
+        .cmd-tags { display: flex; gap: .35rem; margin-top: .45rem; flex-wrap: wrap; }
+        .tag {
+            font-size: .68rem; border-radius: 100px; padding: .1rem .5rem;
+            border: 1px solid; font-weight: 500;
+        }
+        .tag-safe    { color: var(--green);  border-color: rgba(16,185,129,.3);  background: rgba(16,185,129,.07); }
+        .tag-caution { color: var(--yellow); border-color: rgba(234,179,8,.3);   background: rgba(234,179,8,.07); }
+        .tag-danger  { color: var(--red);    border-color: rgba(239,68,68,.3);   background: rgba(239,68,68,.07); }
+        .tag-info    { color: var(--cyan);   border-color: rgba(6,182,212,.3);   background: rgba(6,182,212,.07); }
+
+        /* Quick ref table */
+        .ref-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; margin-bottom: 2.5rem; }
+        .ref-card-title { padding: .9rem 1.2rem; font-size: .85rem; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; border-bottom: 1px solid var(--border); }
+        table { width: 100%; border-collapse: collapse; }
+        th { padding: .6rem 1.2rem; text-align: left; font-size: .75rem; color: var(--muted); font-weight: 500; border-bottom: 1px solid var(--border); }
+        td { padding: .7rem 1.2rem; font-size: .84rem; border-bottom: 1px solid var(--border); vertical-align: middle; }
+        tr:last-child td { border-bottom: none; }
+        tr:hover td { background: rgba(124,58,237,.03); }
+        .mono { font-family: 'JetBrains Mono', monospace; font-size: .78rem; color: #a78bfa; }
+
+        /* Workflow steps */
+        .workflow { display: flex; flex-direction: column; gap: 0; margin-bottom: 2.5rem; }
+        .step {
+            display: flex; gap: 1rem; align-items: flex-start;
+            position: relative; padding-bottom: 1.2rem;
+        }
+        .step:last-child { padding-bottom: 0; }
+        .step-line {
+            position: absolute; left: 15px; top: 32px; bottom: 0;
+            width: 1px; background: var(--border);
+        }
+        .step:last-child .step-line { display: none; }
+        .step-num {
+            width: 32px; height: 32px; border-radius: 50%; flex-shrink: 0;
+            background: linear-gradient(135deg, var(--accent), var(--accent2));
+            display: flex; align-items: center; justify-content: center;
+            font-size: .8rem; font-weight: 700; z-index: 1;
+        }
+        .step-content { flex: 1; padding-top: .3rem; }
+        .step-content h4 { font-size: .9rem; font-weight: 600; margin-bottom: .3rem; }
+        .step-content p  { font-size: .84rem; color: var(--muted); margin-bottom: .4rem; line-height: 1.5; }
+        .step-code {
+            font-family: 'JetBrains Mono', monospace; font-size: .8rem;
+            background: var(--surface2); border: 1px solid var(--border);
+            border-radius: 6px; padding: .5rem .8rem; color: var(--cyan);
+            display: block;
+        }
+
+        footer { border-top: 1px solid var(--border); padding: 2rem 0; text-align: center; color: var(--muted); font-size: .85rem; }
+        footer a { color: var(--muted); text-decoration: none; }
+
+        @media (max-width: 600px) { .nav-links { display: none; } }
+    </style>
+</head>
+<body>
+<div class="bg-grid"></div>
+<div class="orb orb-1"></div>
+<div class="orb orb-2"></div>
+
+<div class="wrapper">
+    <nav>
+        <a href="/" class="logo">
+            <div class="logo-icon">⚡</div>
+            AI Commit Tracker
+        </a>
+        <div class="nav-links">
+            <a href="/">Dashboard</a>
+            <a href="/data/">Analytics</a>
+            <a href="/git-instructions/" class="active">Git Guide</a>
+            <a href="/register/">Register</a>
+            <a href="/admin/">Admin</a>
+        </div>
+    </nav>
+
+    <div class="page-header">
+        <h1>🧰 Git Instructions</h1>
+        <p>A complete reference for Git commands — from first-time setup to advanced workflows. Hover to highlight, click to copy.</p>
+    </div>
+
+    <!-- Search -->
+    <div class="search-wrap">
+        <span class="search-icon">🔍</span>
+        <input type="text" id="search" placeholder="Search commands… e.g. commit, branch, merge" oninput="filterCmds(this.value)">
+    </div>
+
+    <!-- ── Setup ── -->
+    <div class="section" data-section>
+        <div class="section-header">
+            <div class="section-icon si-green">⚙️</div>
+            <h2>Setup &amp; Config</h2>
+            <span class="section-badge">3 commands</span>
+        </div>
+        <div class="cmd-list">
+            <div class="cmd-card" data-cmd>
+                <div class="cmd-body">
+                    <div class="cmd-code">git config --global user.name "Your Name"</div>
+                    <div class="cmd-desc">Set your <strong>global username</strong> used in all commits on this machine.</div>
+                    <div class="cmd-tags"><span class="tag tag-safe">safe</span><span class="tag tag-info">one-time</span></div>
+                </div>
+                <button class="copy-btn" onclick="copy(this, 'git config --global user.name &quot;Your Name&quot;')">copy</button>
+            </div>
+            <div class="cmd-card" data-cmd>
+                <div class="cmd-body">
+                    <div class="cmd-code">git config --global user.email "you@example.com"</div>
+                    <div class="cmd-desc">Set your <strong>global email</strong> tied to every commit you make.</div>
+                    <div class="cmd-tags"><span class="tag tag-safe">safe</span><span class="tag tag-info">one-time</span></div>
+                </div>
+                <button class="copy-btn" onclick="copy(this, 'git config --global user.email &quot;you@example.com&quot;')">copy</button>
+            </div>
+            <div class="cmd-card" data-cmd>
+                <div class="cmd-body">
+                    <div class="cmd-code">git config --list</div>
+                    <div class="cmd-desc">List all <strong>current configuration</strong> values (local + global + system).</div>
+                    <div class="cmd-tags"><span class="tag tag-safe">safe</span></div>
+                </div>
+                <button class="copy-btn" onclick="copy(this, 'git config --list')">copy</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ── Init & Clone ── -->
+    <div class="section" data-section>
+        <div class="section-header">
+            <div class="section-icon si-blue">🚀</div>
+            <h2>Init &amp; Clone</h2>
+            <span class="section-badge">3 commands</span>
+        </div>
+        <div class="cmd-list">
+            <div class="cmd-card" data-cmd>
+                <div class="cmd-body">
+                    <div class="cmd-code">git init</div>
+                    <div class="cmd-desc">Initialize a <strong>new local repository</strong> in the current directory.</div>
+                    <div class="cmd-tags"><span class="tag tag-safe">safe</span></div>
+                </div>
+                <button class="copy-btn" onclick="copy(this, 'git init')">copy</button>
+            </div>
+            <div class="cmd-card" data-cmd>
+                <div class="cmd-body">
+                    <div class="cmd-code">git clone &lt;url&gt;</div>
+                    <div class="cmd-desc">Clone a <strong>remote repository</strong> into a new local directory.</div>
+                    <div class="cmd-tags"><span class="tag tag-safe">safe</span></div>
+                </div>
+                <button class="copy-btn" onclick="copy(this, 'git clone <url>')">copy</button>
+            </div>
+            <div class="cmd-card" data-cmd>
+                <div class="cmd-body">
+                    <div class="cmd-code">git clone &lt;url&gt; --branch &lt;branch&gt; --single-branch</div>
+                    <div class="cmd-desc">Clone only a <strong>specific branch</strong> to save time and disk space.</div>
+                    <div class="cmd-tags"><span class="tag tag-safe">safe</span><span class="tag tag-info">shallow</span></div>
+                </div>
+                <button class="copy-btn" onclick="copy(this, 'git clone <url> --branch <branch> --single-branch')">copy</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ── Stage & Commit ── -->
+    <div class="section" data-section>
+        <div class="section-header">
+            <div class="section-icon si-purple">📦</div>
+            <h2>Stage &amp; Commit</h2>
+            <span class="section-badge">5 commands</span>
+        </div>
+        <div class="cmd-list">
+            <div class="cmd-card" data-cmd>
+                <div class="cmd-body">
+                    <div class="cmd-code">git status</div>
+                    <div class="cmd-desc">Show <strong>working tree status</strong> — staged, unstaged, and untracked files.</div>
+                    <div class="cmd-tags"><span class="tag tag-safe">safe</span></div>
+                </div>
+                <button class="copy-btn" onclick="copy(this, 'git status')">copy</button>
+            </div>
+            <div class="cmd-card" data-cmd>
+                <div class="cmd-body">
+                    <div class="cmd-code">git add &lt;file&gt;</div>
+                    <div class="cmd-desc">Stage a <strong>specific file</strong> for the next commit.</div>
+                    <div class="cmd-tags"><span class="tag tag-safe">safe</span></div>
+                </div>
+                <button class="copy-btn" onclick="copy(this, 'git add <file>')">copy</button>
+            </div>
+            <div class="cmd-card" data-cmd>
+                <div class="cmd-body">
+                    <div class="cmd-code">git add .</div>
+                    <div class="cmd-desc">Stage <strong>all changes</strong> in the current directory (new, modified, deleted).</div>
+                    <div class="cmd-tags"><span class="tag tag-safe">safe</span></div>
+                </div>
+                <button class="copy-btn" onclick="copy(this, 'git add .')">copy</button>
+            </div>
+            <div class="cmd-card" data-cmd>
+                <div class="cmd-body">
+                    <div class="cmd-code">git commit -m "message"</div>
+                    <div class="cmd-desc">Create a <strong>new commit</strong> with all staged changes and an inline message.</div>
+                    <div class="cmd-tags"><span class="tag tag-safe">safe</span></div>
+                </div>
+                <button class="copy-btn" onclick="copy(this, 'git commit -m &quot;message&quot;')">copy</button>
+            </div>
+            <div class="cmd-card" data-cmd>
+                <div class="cmd-body">
+                    <div class="cmd-code">git commit --amend</div>
+                    <div class="cmd-desc">Modify the <strong>most recent commit</strong> — message or staged files. Avoid if already pushed.</div>
+                    <div class="cmd-tags"><span class="tag tag-caution">caution</span></div>
+                </div>
+                <button class="copy-btn" onclick="copy(this, 'git commit --amend')">copy</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ── Branching ── -->
+    <div class="section" data-section>
+        <div class="section-header">
+            <div class="section-icon si-cyan">🌿</div>
+            <h2>Branching</h2>
+            <span class="section-badge">5 commands</span>
+        </div>
+        <div class="cmd-list">
+            <div class="cmd-card" data-cmd>
+                <div class="cmd-body">
+                    <div class="cmd-code">git branch</div>
+                    <div class="cmd-desc">List all <strong>local branches</strong>. The current branch is marked with *.</div>
+                    <div class="cmd-tags"><span class="tag tag-safe">safe</span></div>
+                </div>
+                <button class="copy-btn" onclick="copy(this, 'git branch')">copy</button>
+            </div>
+            <div class="cmd-card" data-cmd>
+                <div class="cmd-body">
+                    <div class="cmd-code">git checkout -b &lt;branch-name&gt;</div>
+                    <div class="cmd-desc"><strong>Create and switch</strong> to a new branch in one command.</div>
+                    <div class="cmd-tags"><span class="tag tag-safe">safe</span></div>
+                </div>
+                <button class="copy-btn" onclick="copy(this, 'git checkout -b <branch-name>')">copy</button>
+            </div>
+            <div class="cmd-card" data-cmd>
+                <div class="cmd-body">
+                    <div class="cmd-code">git switch &lt;branch-name&gt;</div>
+                    <div class="cmd-desc"><strong>Switch</strong> to an existing branch (modern alternative to checkout).</div>
+                    <div class="cmd-tags"><span class="tag tag-safe">safe</span></div>
+                </div>
+                <button class="copy-btn" onclick="copy(this, 'git switch <branch-name>')">copy</button>
+            </div>
+            <div class="cmd-card" data-cmd>
+                <div class="cmd-body">
+                    <div class="cmd-code">git merge &lt;branch-name&gt;</div>
+                    <div class="cmd-desc"><strong>Merge</strong> the specified branch into the currently checked-out branch.</div>
+                    <div class="cmd-tags"><span class="tag tag-caution">caution</span></div>
+                </div>
+                <button class="copy-btn" onclick="copy(this, 'git merge <branch-name>')">copy</button>
+            </div>
+            <div class="cmd-card" data-cmd>
+                <div class="cmd-body">
+                    <div class="cmd-code">git branch -d &lt;branch-name&gt;</div>
+                    <div class="cmd-desc"><strong>Delete</strong> a local branch (safe — only if fully merged).</div>
+                    <div class="cmd-tags"><span class="tag tag-caution">caution</span></div>
+                </div>
+                <button class="copy-btn" onclick="copy(this, 'git branch -d <branch-name>')">copy</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ── Remote ── -->
+    <div class="section" data-section>
+        <div class="section-header">
+            <div class="section-icon si-orange">🌐</div>
+            <h2>Remote &amp; Sync</h2>
+            <span class="section-badge">5 commands</span>
+        </div>
+        <div class="cmd-list">
+            <div class="cmd-card" data-cmd>
+                <div class="cmd-body">
+                    <div class="cmd-code">git remote add origin &lt;url&gt;</div>
+                    <div class="cmd-desc">Add a <strong>remote repository</strong> named origin pointing to the given URL.</div>
+                    <div class="cmd-tags"><span class="tag tag-safe">safe</span></div>
+                </div>
+                <button class="copy-btn" onclick="copy(this, 'git remote add origin <url>')">copy</button>
+            </div>
+            <div class="cmd-card" data-cmd>
+                <div class="cmd-body">
+                    <div class="cmd-code">git push -u origin &lt;branch&gt;</div>
+                    <div class="cmd-desc"><strong>Push</strong> branch to remote and set upstream tracking for future pushes.</div>
+                    <div class="cmd-tags"><span class="tag tag-safe">safe</span></div>
+                </div>
+                <button class="copy-btn" onclick="copy(this, 'git push -u origin <branch>')">copy</button>
+            </div>
+            <div class="cmd-card" data-cmd>
+                <div class="cmd-body">
+                    <div class="cmd-code">git pull</div>
+                    <div class="cmd-desc"><strong>Fetch and merge</strong> changes from the tracked remote branch.</div>
+                    <div class="cmd-tags"><span class="tag tag-safe">safe</span></div>
+                </div>
+                <button class="copy-btn" onclick="copy(this, 'git pull')">copy</button>
+            </div>
+            <div class="cmd-card" data-cmd>
+                <div class="cmd-body">
+                    <div class="cmd-code">git fetch --all</div>
+                    <div class="cmd-desc"><strong>Download</strong> all remote branches without merging into local branches.</div>
+                    <div class="cmd-tags"><span class="tag tag-safe">safe</span></div>
+                </div>
+                <button class="copy-btn" onclick="copy(this, 'git fetch --all')">copy</button>
+            </div>
+            <div class="cmd-card" data-cmd>
+                <div class="cmd-body">
+                    <div class="cmd-code">git push --force</div>
+                    <div class="cmd-desc"><strong>Force push</strong> — overwrites remote history. Destructive on shared branches.</div>
+                    <div class="cmd-tags"><span class="tag tag-danger">danger</span></div>
+                </div>
+                <button class="copy-btn" onclick="copy(this, 'git push --force')">copy</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ── Undo ── -->
+    <div class="section" data-section>
+        <div class="section-header">
+            <div class="section-icon si-red">↩️</div>
+            <h2>Undo &amp; Reset</h2>
+            <span class="section-badge">4 commands</span>
+        </div>
+        <div class="cmd-list">
+            <div class="cmd-card" data-cmd>
+                <div class="cmd-body">
+                    <div class="cmd-code">git revert &lt;commit-hash&gt;</div>
+                    <div class="cmd-desc">Create a new commit that <strong>undoes a previous commit</strong> — safe for shared branches.</div>
+                    <div class="cmd-tags"><span class="tag tag-safe">safe</span></div>
+                </div>
+                <button class="copy-btn" onclick="copy(this, 'git revert <commit-hash>')">copy</button>
+            </div>
+            <div class="cmd-card" data-cmd>
+                <div class="cmd-body">
+                    <div class="cmd-code">git reset --soft HEAD~1</div>
+                    <div class="cmd-desc">Undo the last commit but <strong>keep changes staged</strong>. Safe for local work.</div>
+                    <div class="cmd-tags"><span class="tag tag-caution">caution</span></div>
+                </div>
+                <button class="copy-btn" onclick="copy(this, 'git reset --soft HEAD~1')">copy</button>
+            </div>
+            <div class="cmd-card" data-cmd>
+                <div class="cmd-body">
+                    <div class="cmd-code">git reset --hard HEAD~1</div>
+                    <div class="cmd-desc">Undo the last commit and <strong>discard all changes</strong>. Permanent data loss.</div>
+                    <div class="cmd-tags"><span class="tag tag-danger">danger</span></div>
+                </div>
+                <button class="copy-btn" onclick="copy(this, 'git reset --hard HEAD~1')">copy</button>
+            </div>
+            <div class="cmd-card" data-cmd>
+                <div class="cmd-body">
+                    <div class="cmd-code">git stash</div>
+                    <div class="cmd-desc"><strong>Temporarily save</strong> uncommitted changes so you can switch branches cleanly.</div>
+                    <div class="cmd-tags"><span class="tag tag-safe">safe</span></div>
+                </div>
+                <button class="copy-btn" onclick="copy(this, 'git stash')">copy</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ── Log ── -->
+    <div class="section" data-section>
+        <div class="section-header">
+            <div class="section-icon si-yellow">📋</div>
+            <h2>Log &amp; Diff</h2>
+            <span class="section-badge">4 commands</span>
+        </div>
+        <div class="cmd-list">
+            <div class="cmd-card" data-cmd>
+                <div class="cmd-body">
+                    <div class="cmd-code">git log --oneline --graph</div>
+                    <div class="cmd-desc">View a <strong>compact visual history</strong> of commits with branch graph.</div>
+                    <div class="cmd-tags"><span class="tag tag-safe">safe</span></div>
+                </div>
+                <button class="copy-btn" onclick="copy(this, 'git log --oneline --graph')">copy</button>
+            </div>
+            <div class="cmd-card" data-cmd>
+                <div class="cmd-body">
+                    <div class="cmd-code">git diff</div>
+                    <div class="cmd-desc">Show <strong>unstaged changes</strong> between working tree and last commit.</div>
+                    <div class="cmd-tags"><span class="tag tag-safe">safe</span></div>
+                </div>
+                <button class="copy-btn" onclick="copy(this, 'git diff')">copy</button>
+            </div>
+            <div class="cmd-card" data-cmd>
+                <div class="cmd-body">
+                    <div class="cmd-code">git diff --staged</div>
+                    <div class="cmd-desc">Show <strong>staged changes</strong> that are ready to be committed.</div>
+                    <div class="cmd-tags"><span class="tag tag-safe">safe</span></div>
+                </div>
+                <button class="copy-btn" onclick="copy(this, 'git diff --staged')">copy</button>
+            </div>
+            <div class="cmd-card" data-cmd>
+                <div class="cmd-body">
+                    <div class="cmd-code">git blame &lt;file&gt;</div>
+                    <div class="cmd-desc">Show <strong>who last modified</strong> each line in a file and in which commit.</div>
+                    <div class="cmd-tags"><span class="tag tag-safe">safe</span></div>
+                </div>
+                <button class="copy-btn" onclick="copy(this, 'git blame <file>')">copy</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Reference Table -->
+    <div class="ref-card">
+        <div class="ref-card-title">⚡ Quick Reference</div>
+        <table>
+            <thead>
+                <tr>
+                    <th>Command</th>
+                    <th>What it does</th>
+                    <th>Risk</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr><td class="mono">git init</td><td>Create a new repo</td><td><span class="tag tag-safe">safe</span></td></tr>
+                <tr><td class="mono">git clone &lt;url&gt;</td><td>Copy remote repo locally</td><td><span class="tag tag-safe">safe</span></td></tr>
+                <tr><td class="mono">git add .</td><td>Stage all changes</td><td><span class="tag tag-safe">safe</span></td></tr>
+                <tr><td class="mono">git commit -m</td><td>Save staged snapshot</td><td><span class="tag tag-safe">safe</span></td></tr>
+                <tr><td class="mono">git push</td><td>Upload commits to remote</td><td><span class="tag tag-safe">safe</span></td></tr>
+                <tr><td class="mono">git pull</td><td>Fetch + merge from remote</td><td><span class="tag tag-safe">safe</span></td></tr>
+                <tr><td class="mono">git merge</td><td>Combine branch histories</td><td><span class="tag tag-caution">caution</span></td></tr>
+                <tr><td class="mono">git reset --hard</td><td>Discard commits &amp; changes</td><td><span class="tag tag-danger">danger</span></td></tr>
+                <tr><td class="mono">git push --force</td><td>Overwrite remote history</td><td><span class="tag tag-danger">danger</span></td></tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Typical Workflow -->
+    <div class="section">
+        <div class="section-header">
+            <div class="section-icon si-purple">🔄</div>
+            <h2>Typical Push Workflow</h2>
+        </div>
+        <div class="workflow">
+            <div class="step">
+                <div class="step-line"></div>
+                <div class="step-num">1</div>
+                <div class="step-content">
+                    <h4>Check status</h4>
+                    <p>See what files are changed, staged, or untracked.</p>
+                    <code class="step-code">git status</code>
+                </div>
+            </div>
+            <div class="step">
+                <div class="step-line"></div>
+                <div class="step-num">2</div>
+                <div class="step-content">
+                    <h4>Stage your changes</h4>
+                    <p>Add specific files or all changes to the staging area.</p>
+                    <code class="step-code">git add .</code>
+                </div>
+            </div>
+            <div class="step">
+                <div class="step-line"></div>
+                <div class="step-num">3</div>
+                <div class="step-content">
+                    <h4>Commit with a message</h4>
+                    <p>Write a clear, descriptive commit message explaining what changed.</p>
+                    <code class="step-code">git commit -m "feat: add user registration form"</code>
+                </div>
+            </div>
+            <div class="step">
+                <div class="step-line"></div>
+                <div class="step-num">4</div>
+                <div class="step-content">
+                    <h4>Pull latest changes</h4>
+                    <p>Sync with the remote before pushing to avoid conflicts.</p>
+                    <code class="step-code">git pull origin main</code>
+                </div>
+            </div>
+            <div class="step">
+                <div class="step-num">5</div>
+                <div class="step-content">
+                    <h4>Push to remote</h4>
+                    <p>Upload your commits to GitHub/GitLab.</p>
+                    <code class="step-code">git push origin main</code>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <p>AI Commit Tracker · <a href="/">Home</a> · <a href="/data/">Analytics</a> · <a href="/admin/">Admin</a></p>
+    </footer>
+</div>
+
+<script>
+    function copy(btn, text) {
+        navigator.clipboard.writeText(text).then(() => {
+            btn.textContent = '✓ done';
+            btn.classList.add('copied');
+            setTimeout(() => { btn.textContent = 'copy'; btn.classList.remove('copied'); }, 1800);
+        });
+    }
+
+    function filterCmds(q) {
+        q = q.toLowerCase();
+        document.querySelectorAll('[data-section]').forEach(sec => {
+            let any = false;
+            sec.querySelectorAll('[data-cmd]').forEach(card => {
+                const text = card.textContent.toLowerCase();
+                const show = !q || text.includes(q);
+                card.style.display = show ? '' : 'none';
+                if (show) any = true;
+            });
+            sec.style.display = any || !q ? '' : 'none';
+        });
+    }
+</script>
+</body>
+</html>

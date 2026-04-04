@@ -21,5 +21,6 @@ urlpatterns = [
     path('', views.index, name='index'),
     path('data/', views.data, name='data'),
     path('register/', views.register, name='register'),
+    path('git-instructions/', views.git_instructions, name='git_instructions'),
     path('admin/', admin.site.urls),
 ]

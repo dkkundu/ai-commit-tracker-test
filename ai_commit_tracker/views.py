@@ -9,6 +9,10 @@ def register(request):
     return render(request, 'register.html')
 
 
+def git_instructions(request):
+    return render(request, 'git_instructions.html')
+
+
 def data(request):
     # Sample commit dataset
     commits = [

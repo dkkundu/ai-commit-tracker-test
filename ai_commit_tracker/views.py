@@ -19,12 +19,7 @@ def data(request):
         {"author": "dkkundu",  "additions": 127, "deletions": 43,  "files": 5,  "day": "Mon"},
         {"author": "alice",    "additions": 84,  "deletions": 12,  "files": 3,  "day": "Tue"},
         {"author": "dkkundu",  "additions": 310, "deletions": 95,  "files": 11, "day": "Tue"},
-        {"author": "bob",      "additions": 55,  "deletions": 30,  "files": 2,  "day": "Wed"},
-        {"author": "alice",    "additions": 200, "deletions": 60,  "files": 7,  "day": "Wed"},
-        {"author": "dkkundu",  "additions": 430, "deletions": 180, "files": 15, "day": "Thu"},
-        {"author": "bob",      "additions": 90,  "deletions": 25,  "files": 4,  "day": "Fri"},
-        {"author": "alice",    "additions": 145, "deletions": 55,  "files": 6,  "day": "Fri"},
-        {"author": "dkkundu",  "additions": 220, "deletions": 70,  "files": 8,  "day": "Fri"},
+   
     ]
 
     total_commits  = len(commits)
